@@ -1,4 +1,4 @@
-/* DSH surface adaptation, modified 2026-12-04. Uses the upstream Obsidian Prism material and palette tokens. */
+/* DSH surface adaptation, modified 2026-12-14. Uses the upstream Obsidian Prism material and palette tokens. */
 html[data-prism-theme]:not([data-prism-theme=host]) body {
   --pr-bg:var(--content);--pr-card:var(--card);--pr-ink:var(--foreground);--pr-muted:var(--muted-foreground);--pr-accent:var(--ag-cs-accent,var(--primary));--pr-edge:var(--border);
   --dsw-alias-bg-base:var(--content)!important;--dsw-alias-bg-layer-1:var(--card)!important;
@@ -29,7 +29,7 @@ html[data-prism-theme]:not([data-prism-theme=host]) [data-home-whale]{display:no
 [data-prism-code-view] .ag-cs-ripple-host,[data-ag-cs-conv-ripple-host]>.ag-cs-ripple-host{z-index:0!important;}
 html[data-ag-cs-home-ripple="off"] .ag-cs-ripple-host[data-ripple-mode="home"] .ag-cs-ripple-canvas{visibility:hidden!important;}
 /* Keep the native controls above a single canvas spanning the central conversation panel. */
-html[data-prism-theme] [data-prism-field-panel]:not([data-prism-code-view])>[data-prism-code-view] {
+html[data-prism-theme] [data-prism-field-panel]:not([data-prism-code-view]) [data-prism-code-view] {
   background:transparent!important;position:relative;z-index:1;
 }
 html[data-prism-theme] [data-prism-field-panel] [data-slot="conversation.header"] header {
@@ -37,6 +37,27 @@ html[data-prism-theme] [data-prism-field-panel] [data-slot="conversation.header"
 }
 html[data-prism-theme] [data-prism-code-view][data-content-phase="active"] [data-composer-seat] {
   background:transparent;
+}
+/* DSH 0.3 resets --dsh-composer-height inside the transcript. Inherit the live
+   measurement from the scrollport before that reset, including multi-line drafts. */
+html[data-prism-theme] [data-conversation-content][data-content-phase="active"] [data-conversation-scroll] {
+  --prism-dock-height:calc(var(--dsh-composer-height, 0px) + var(--prism-pet-space, 0px));
+  &:has(> [data-composer-seat] .prism-companions) {
+    --prism-pet-space:28px;
+    /* Keep the return button above the pets' hit targets. */
+    [class$="_toBottomSlot"] {bottom:calc(var(--prism-dock-height) + 16px);z-index:10;}
+  }
+  div:has(> [data-chat-flow] > [data-slot="conversation.chat.flow"]) {
+    animation:prism-transcript-reveal linear both;
+    animation-timeline:view(block 0px var(--prism-dock-height));
+    animation-range:entry-crossing;
+    /* Keep the last message's actions scrollable above the same boundary. */
+    [data-chat-flow] {margin-bottom:var(--prism-pet-space, 0px);}
+  }
+}
+@keyframes prism-transcript-reveal {
+  from {clip-path:inset(0 0 100%);}
+  to {clip-path:inset(0);}
 }
 [data-prism-code-view]>[data-slot="conversation.hero.frame"]{position:relative;z-index:1;height:100%;background:transparent;}
 [data-prism-code-view] [data-conversation-scroll], [data-prism-code-view] [data-composer-seat]{background:transparent;}

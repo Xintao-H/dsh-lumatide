@@ -1,4 +1,4 @@
-// Obsidian Prism Sidebar Studio bound to DSH model directories and local chat history.
+// Obsidian Prism Sidebar Studio bound to DSH model directories and local chat history. Updated 2026-12-14 for LumaTide.
 const prismMarkdownText = require('@deepseek-ai/dsh-client-ui-primitives').MarkdownText;
 const prismMarkdownLabels = {
   code:{copyLabel:'复制',copiedLabel:'已复制',toolbarLabels:{codeLabel:'代码',wrapLabel:'自动换行',unwrapLabel:'取消换行'}},
@@ -7,7 +7,7 @@ const prismMarkdownLabels = {
 function PrismChatMarkdown({text}) {
   return h(prismMarkdownText,{text,streaming:false,labels:prismMarkdownLabels});
 }
-const spaceKey='dsh-obsidian-prism/chat-space-v1';
+const spaceKey=storageNamespace+'/chat-space-v1';
 function readPrismSpace() {
   try {
     const saved=JSON.parse(localStorage.getItem(spaceKey));

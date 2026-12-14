@@ -1,7 +1,11 @@
 {
-  "name": "dsh-obsidian-prism",
-  "version": "0.3.5",
-  "description": "Obsidian-Prism4DSH · 黑曜棱镜的 DeepSeek Harness 桌面移植版",
+  "name": "dsh-lumatide",
+  "version": "0.3.6",
+  "description": "LumaTide · 光汐，为 DeepSeek Harness 提供四套配色、动态极光、字符涟漪和模型推理档位记忆。",
+  "repository": { "type": "git", "url": "git+https://github.com/Xintao-H/dsh-lumatide.git" },
+  "homepage": "https://github.com/Xintao-H/dsh-lumatide#readme",
+  "icon": "assets/icon.png",
+  "keywords": ["dsh-plugin", "deepseek-harness", "theme", "lumatide"],
   "type": "module",
   "main": "./src/host.js",
   "exports": {
@@ -19,9 +23,9 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-llm": "0.2.2-rc.5",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "@deepseek-ai/dsh-llm": "0.2.2-rc.5 || ^0.3.0-rc.1",
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
   },
   "scripts": { "build": "node scripts/build.mjs" },
   "license": "GPL-3.0-only"

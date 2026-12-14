@@ -1,4 +1,4 @@
-// DSH adaptation of the Obsidian Prism settings center, updated 2026-12-04.
+// DSH adaptation of the Obsidian Prism settings center, updated 2026-12-14.
 const panelThemes = {auto:'自动', host:'跟随当前主题', warm:'Alabaster 暖岩', obsidian:'Obsidian 深空'};
 const panelDaylight = {crystal:'白昼冷晶', alabaster:'暖白画册'};
 const panelAccents = {follow:'跟随模型',cobalt:'钴蓝',iris:'鸢尾紫',amber:'琥珀金',mono:'极简单色'};
@@ -56,7 +56,7 @@ function PrismWallpaperFile() {
         try {
           if(!/^(image\/(png|jpeg|webp|gif|avif)|video\/(mp4|webm))$/.test(file.type))throw Error('请选择图片、MP4 或 WebM 文件');
           await mediaStore('put',file);
-          if(prefs.wallpaper)window.dispatchEvent(new Event('prism-wallpaper-file'));else setPref('wallpaper',true);
+          if(prefs.wallpaper)window.dispatchEvent(new Event(prismPackage+':wallpaper-file'));else setPref('wallpaper',true);
           setMessage(file.name);
         } catch(err){setMessage(err.message);}
       }})),message&&h('span',{role:'status'},message));
@@ -66,12 +66,12 @@ const cfgOptions = {thoughtView:panelThoughtViews,theme:{...panelThemes,...panel
   darkAuraStyle:prismAuraStyles,darkAura:prismAuraLevels,convRipple:prismRippleLevels,targetFps:prismFrameRates,
   codeFont:prismCodeFonts,bottomScroll:prismScrollModes};
 function PrismConfigBackup() {
-  const [message,setMessage]=React.useState('导出或导入此设备上的棱镜偏好。');
+  const [message,setMessage]=React.useState('导出光汐偏好或导入旧版设置。');
   const readConfig=async file=>{
     if(!file)return;
     try{
       const data=JSON.parse(await file.text());
-      if(data.format!=='dsh-obsidian-prism/1'||!data.preferences)throw Error('请选择 DSH 黑曜棱镜导出的 JSON 文件');
+      if(![prismPackage+'/1',storageNamespace+'/1'].includes(data.format)||!data.preferences)throw Error('请选择光汐或旧版黑曜棱镜导出的 JSON 文件');
       if(Object.hasOwn(data.preferences,'ripple') && !Object.hasOwn(prismRippleLevels,data.preferences.ripple))throw Error('配置项格式有误 · ripple');
       const saved=expandLegacyRipple(data.preferences);
       const patch={};
@@ -87,8 +87,8 @@ function PrismConfigBackup() {
     }catch(err){setMessage(err.message);}
   };
   const download=()=>{
-    const file=new Blob([JSON.stringify({format:'dsh-obsidian-prism/1',preferences:prefs},null,2)],{type:'application/json'});
-    const a=document.createElement('a'); a.href=URL.createObjectURL(file);a.download='dsh-obsidian-prism.json';a.click();
+    const file=new Blob([JSON.stringify({format:prismPackage+'/1',preferences:prefs},null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(file);a.download=prismPackage+'.json';a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),1000);setMessage('配置已导出');
   };
   return h('div',{className:'ag-cs-cfg-footer'},h('div',{className:'ag-cs-cfg-meta'},h('span',{className:'ag-cs-cfg-title'},'配置备份'),
@@ -141,7 +141,7 @@ function SettingsPanel({startOpen=false}={}) {
   return h('div',{id:'ag-cs-settings-sec',className:'prism-settings-center',ref:section,'data-open':opened?'1':'0'},
     h('button',{type:'button',className:'ag-cs-settings-fold-head','aria-expanded':opened,onClick:fold},
       h('span',{className:'ag-cs-settings-fold-left'},h('span',{className:'ag-cs-settings-brand-mark prism-panel-brand','aria-hidden':'true'}),
-        h('strong',{className:'prism-brand-title'},'Obsidian Prism · 黑曜棱镜'),h('span',{className:'ag-cs-settings-ver'},'v0.3.5')),
+        h('strong',{className:'prism-brand-title'},'LumaTide · 光汐'),h('span',{className:'ag-cs-settings-ver'},'v'+prismVersion)),
       h('span',{className:'ag-cs-settings-fold-right'},h('span',{className:'ag-cs-settings-fold-summary'},paletteName+' · '+(p.motion?'动效开启':'静默')),
         h('span',{className:'ag-cs-settings-fold-chevron','aria-hidden':'true'},h('svg',{width:14,height:14,viewBox:'0 0 16 16',fill:'none',stroke:'currentColor',strokeWidth:1.8,strokeLinecap:'round',strokeLinejoin:'round'},h('path',{d:'M4 6l4 4 4-4'}))))),
     foldState!=='unvisited' && h('div',{className:'ag-cs-settings-fold-body','aria-hidden':!opened},
@@ -197,9 +197,9 @@ function SettingsPanel({startOpen=false}={}) {
           panelRow('file','本机图片或视频','支持 PNG、JPEG、WebP、AVIF、GIF、MP4 和 WebM。',h(PrismWallpaperFile))
         ]),
         groupBox('about','配置与关于',null,h(React.Fragment,null,h('div',{className:'ag-cs-about-box'},
-          h('div',{className:'ag-cs-about-repo-info'},h('strong',null,'Obsidian-Prism4DSH'),h('span',{className:'ag-cs-repo-chip'},'DSH v0.3.5')),
+          h('div',{className:'ag-cs-about-repo-info'},h('a',{href:'https://github.com/Xintao-H/dsh-lumatide',target:'_blank',rel:'noreferrer'},'LumaTide · 光汐'),h('span',{className:'ag-cs-repo-chip'},'v'+prismVersion)),
           h('a',{href:'https://github.com/RMvdesi/obsidian-prism',target:'_blank',rel:'noreferrer'},'RMvdesi / Obsidian Prism',' ↗'),
-          h('details',null,h('summary',null,'版本与开源许可'),h('p',{className:'ag-cs-about-disclaimer'},'原作者为 RMvdesi 与 Obsidian Prism 上游贡献者。DSH 社区独立移植，更新于 2026-12-04。以 v1.0.8-beta.2 为基础，极光与波纹核心取自 v1.0.8-beta.3（41cc481）。GPL-3.0-only。完整署名见 NOTICE 与 THIRD_PARTY_NOTICES.md。'))),
+          h('details',null,h('summary',null,'版本与开源许可'),h('p',{className:'ag-cs-about-disclaimer'},'原作者为 RMvdesi 与 Obsidian Prism 上游贡献者。光汐是独立维护的 DSH 移植版，更新于 2026-12-14。以 v1.0.8-beta.2 为基础，极光与波纹核心取自 v1.0.8-beta.3（41cc481）。GPL-3.0-only。完整署名见 NOTICE 与 THIRD_PARTY_NOTICES.md。'))),
           h(PrismConfigBackup)))
       )),h('div',{ref:stageMount,className:'prism-stage-mount'})));
 }
@@ -278,17 +278,17 @@ function Panel({initial={tab:'settings'},root,directory,sessionId,title,renameTi
     el.showModal();
     return()=>el.close();
   },[]);
-  return createPortal(h('dialog',{ref,className:'prism-dialog prism-panel-shell','aria-label':'黑曜棱镜',onCancel:onClose,
+  return createPortal(h('dialog',{ref,className:'prism-dialog prism-panel-shell','aria-label':'光汐',onCancel:onClose,
     onClick:e=>{
       if(e.target!==e.currentTarget)return;
       const r=e.currentTarget.getBoundingClientRect();
       if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)onClose();
     }},
-    h('nav',{className:'prism-panel-nav','aria-label':'棱镜面板','data-ag-cs-settings-nav':'1'},
+    h('nav',{className:'prism-panel-nav','aria-label':'光汐面板','data-ag-cs-settings-nav':'1'},
       h('strong',{className:'prism-nav-title'},'设置'),
       Object.entries(prismPanelRoutes).map(([id,[name]])=>h('button',{key:id,type:'button','aria-pressed':tab===id,
         'data-ag-cs-nav-active':tab===id?'1':undefined,onClick:()=>setTab(id)},name)),
-      h('button',{type:'button',className:'prism-nav-close','aria-label':'关闭黑曜棱镜',onClick:onClose},'关闭设置',h('kbd',null,'Esc'))),
+      h('button',{type:'button',className:'prism-nav-close','aria-label':'关闭光汐',onClick:onClose},'关闭设置',h('kbd',null,'Esc'))),
     h('main',{className:'prism-panel-body',key:tab},h('h2',null,prismPanelRoutes[tab][1]),
       tab==='settings'?h(SettingsPanel,{startOpen:true}):
       tab==='outline'?h(Outline,{root,onClose}):tab==='files'?h(FilePreview):h(ModelPane,{key:tab,mode:tab,

@@ -1,5 +1,6 @@
-const inspectorKind = 'dsh-obsidian-prism-omni';
-const inspectorId = 'dsh-obsidian-prism/omni';
+// LumaTide sidebar and tab identity updated 2026-12-14. See NOTICE.
+const inspectorKind = prismPackage+'-omni';
+const inspectorId = prismPackage+'/omni';
 let inspectorSidebar = null;
 
 function PrismInspectorIcon({size=16}) {
@@ -24,8 +25,8 @@ function PrismInspector({root}) {
       event.preventDefault(); event.stopPropagation(); showPrismInspector(link.href);
     }
     const open = () => showPrismInspector();
-    root.addEventListener('click',linkClick,true); root.addEventListener('prism-open-inspector',open);
-    return () => { root.removeEventListener('click',linkClick,true); root.removeEventListener('prism-open-inspector',open); };
+    root.addEventListener('click',linkClick,true); root.addEventListener(prismPackage+':open-inspector',open);
+    return () => { root.removeEventListener('click',linkClick,true); root.removeEventListener(prismPackage+':open-inspector',open); };
   },[root]);
   return null;
 }
@@ -99,7 +100,7 @@ function InspectorContents({tab,remote}) {
   const [fileVersion,bumpFile] = React.useReducer(n=>n+1,0);
   const url = file ? '' : remote;
   const kind = file ? inspectFileKind(file) : url ? 'web' : 'file';
-  return h('section',{className:'prism-inspector','aria-label':'棱镜资源检视台'},
+  return h('section',{className:'prism-inspector','aria-label':'光汐资源检视台'},
     h('header',{className:'wb-topbar'},
       h('span',{className:'wb-badge'},kind.toUpperCase()),
       h('strong',{className:'wb-filename',title:file?.name||url||'资源检视台'},file?.name || (url && new URL(url).host) || '资源检视台'),
@@ -127,11 +128,11 @@ function registerPrismInspector(ctx) {
   ctx.effect(()=>{
     const sidebar=ctx.sidebarRight;
     inspectorSidebar=sidebar;
-    const definition=ctx.sidebarRightTabs.register({id:inspectorId,kind:inspectorKind,title:()=>'棱镜检视台',keepMounted:true,
-      guide:[{id:inspectorId,order:40,title:()=>'棱镜资源检视台',icon:PrismInspectorIcon}]});
+    const definition=ctx.sidebarRightTabs.register({id:inspectorId,kind:inspectorKind,title:()=>'光汐检视台',keepMounted:true,
+      guide:[{id:inspectorId,order:40,title:()=>'光汐资源检视台',icon:PrismInspectorIcon}]});
     const body=ctx.slots.inject('sidebar.right.pane.tab',()=>ctx.slots.register({name:'sidebar.right.pane.tab',key:inspectorId},InspectorBody));
     const title=ctx.slots.inject('sidebar.right.pane.tab.title',()=>ctx.slots.register({name:'sidebar.right.pane.tab.title',key:inspectorId},
-      ()=>h('span',{className:'prism-inspector-title'},h(PrismInspectorIcon,{size:14}),'棱镜检视台')));
+      ()=>h('span',{className:'prism-inspector-title'},h(PrismInspectorIcon,{size:14}),'光汐检视台')));
     const entry=ctx.slots.inject('conversation.session.header.utilities',()=>ctx.slots.register({
       name:'conversation.session.header.utilities',id:inspectorId+'/open',order:40},()=>h('button',{
         className:'prism-rail-button',type:'button','aria-label':'打开资源检视台',title:'打开资源检视台',onClick:()=>showPrismInspector()

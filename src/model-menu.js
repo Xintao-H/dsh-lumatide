@@ -1,5 +1,5 @@
 // DSH model-directory binding for Obsidian Prism's model glyphs, starfield and cut crystal.
-// Modified 2026-12-04. The picker lists the models returned by the active DSH provider.
+// Modified 2026-12-14. The picker lists the models returned by the active DSH provider.
 function usePrismDirectory(directory) {
   const read = React.useCallback(() => directory.store.getSnapshot(), [directory]);
   const subscribe = React.useCallback(fn => directory.store.subscribe(fn), [directory]);
@@ -15,7 +15,7 @@ function modelLevels(model) {
 }
 
 function prismEffortKey(provider, modelId) {
-  return 'dsh-obsidian-prism/effort/'+JSON.stringify([provider,modelId]);
+  return storageNamespace+'/effort/'+JSON.stringify([provider,modelId]);
 }
 function supportsPrismEffort(model, effort) {
   return typeof effort==='string' && model?.reasoning?.efforts.some(level=>level.id===effort);
@@ -407,10 +407,14 @@ function PrismEffort({directory, available, locked, dismiss, reportFailure, nati
           title:[model.name,group.name,typeof model.description==='string' && model.description].filter(Boolean).join(' · '),
           // DSH includes a pending write in "locked". Disabling the focused row would blur and dismiss the host menu.
           disabled:locked && !data.pending,'aria-disabled':locked || !!data.pending,key:JSON.stringify([group.id,model.id]),
-          onClick:()=>{
+          onClick:event=>{
             if(locked || data.pending)return;
-            if(active)dismiss?.();
-            else select({provider:group.id,model:model.id});
+            if(active)return dismiss?.();
+            // Switching models replaces the slider. Keep Esc and arrow keys inside the menu.
+            if(main.current.contains(document.activeElement?.closest('[role=slider]'))) {
+              event.currentTarget.focus({preventScroll:true});
+            }
+            select({provider:group.id,model:model.id});
           }},
           h(PrismModelGlyph,{model,effort,active}),
           h('span',{className:'prism-model-row-text'},model.name),

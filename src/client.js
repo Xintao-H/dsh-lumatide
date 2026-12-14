@@ -1,4 +1,4 @@
-// Modified for Obsidian-Prism4DSH v0.3.5, 2026-12-04. See NOTICE.
+// Modified for LumaTide v0.3.6, 2026-12-14. See NOTICE.
 function StudioFrame({hero,children,mainField,sessionList,mainPerch}) {
   const p=usePrefs();
   const [content,setContent]=React.useState(null);
@@ -22,7 +22,7 @@ function StudioFrame({hero,children,mainField,sessionList,mainPerch}) {
 function Toolbar({useSession,useProjection,useChat,prismSession,directory,renameTitle,available,readCommandPopup,compactContext,lastSession,composerMotion}) {
   const p=usePrefs(), reduced=useReduced(), marker=React.useRef(null);
   const [root,setRoot]=React.useState(null),[phase,setPhase]=React.useState(''),[panel,setPanel]=React.useState(null);
-  const [lastMode,setMode]=React.useState(()=>localStorage.getItem('dsh-obsidian-prism/workspace-mode')==='chat'?'chat':'code');
+  const [lastMode,setMode]=React.useState(()=>localStorage.getItem(storageNamespace+'/workspace-mode')==='chat'?'chat':'code');
   const mode=p.sidebarStudio?lastMode:'code';
   const [menu,setMenu]=React.useState(null);
   const running=!!useSession(s=>s.running),title=useProjection('title')||'';
@@ -48,7 +48,7 @@ function Toolbar({useSession,useProjection,useChat,prismSession,directory,rename
     card.classList.add('surface-composer-card','prism-composer');
     const content=card.closest('[data-conversation-content]');
     let detach;
-    if (content?.parentElement?.parentElement?.matches('[data-slot="main.conversation"]')) {
+    if (prismMainPanel(content)) {
       if (moveComposer) detach=composerMotion.attach(card,content);
       else composerMotion.reset();
     }
@@ -66,7 +66,7 @@ function Toolbar({useSession,useProjection,useChat,prismSession,directory,rename
   React.useLayoutEffect(()=>{
     if(!p.sidebarStudio)return;
     const html=document.documentElement;html.dataset.prismWorkspace=mode;
-    localStorage.setItem('dsh-obsidian-prism/workspace-mode',mode);
+    localStorage.setItem(storageNamespace+'/workspace-mode',mode);
     return()=>{delete html.dataset.prismWorkspace;};
   },[p.sidebarStudio,mode]);
   React.useEffect(()=>{
@@ -82,7 +82,7 @@ function Toolbar({useSession,useProjection,useChat,prismSession,directory,rename
     root&&mode==='code'&&h(OpticalCaret,{root,enabled:p.smoothCaret&&!reduced&&p.motion}),
     root&&available&&h(PrismNativeModelPane,{root,directory,locked:running,readCommandPopup}),
     p.sidebarStudio&&root&&h(PrismWorkspace,{root,directory,mode,setMode}),
-    menu&&p.directMenu&&h(TranscriptMenu,{menu,root,compactContext:available&&!running?compactContext:null,close:closeMenu,open:(tab,text)=>tab==='files'?root.dispatchEvent(new Event('prism-open-inspector')):open(tab,text)}),
+    menu&&p.directMenu&&h(TranscriptMenu,{menu,root,compactContext:available&&!running?compactContext:null,close:closeMenu,open:(tab,text)=>tab==='files'?root.dispatchEvent(new Event(prismPackage+':open-inspector')):open(tab,text)}),
     panel&&h(Panel,{initial:panel,root,directory,title,renameTitle,sessionId:prismSession,key:prismSession+panel.tab,onClose:()=>setPanel(null)}));
 }
 function ContextVial({useProjection,useSession}){
@@ -102,7 +102,7 @@ function apply(ctx) {
   registerPrismInspector(ctx);
   ctx.effect(()=>installAppearance(ctx),'Prism: interface');
   const register=(name,component,extra={})=>ctx.slots.inject(name,()=>ctx.slots.register({
-    name,id:'dsh-obsidian-prism/'+name,order:45,...extra
+    name,id:prismPackage+'/'+name,order:45,...extra
   },component));
   const scope=id=>({prismSession:id,directory:ctx.modelDirectories.directoryFor(id),available:ctx.sessions.subagentAddress(id)===undefined,
     renameTitle:text=>ctx.sessions.manager.rename(id,text)});

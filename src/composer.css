@@ -1,4 +1,4 @@
-/* DSH editor and footer adaptation of Obsidian Prism, modified 2026-12-04. See NOTICE. */
+/* DSH editor and footer adaptation of Obsidian Prism, modified 2026-12-14. See NOTICE. */
 [data-prism-composer-moving] {transform-origin:50% 0;}
 html[data-prism-motion="true"]:not([data-prism-theme=host]) [data-content-phase=hero] .prism-composer {will-change:transform;}
 html[data-ag-cs-style][data-ag-cs-composer="on"] [data-composer-card].prism-composer {
@@ -24,7 +24,8 @@ html[data-ag-cs-style][data-ag-cs-composer="on"] [data-composer-card].prism-comp
     }
     [data-slot="conversation.input.permission"] button:hover { background:var(--ag-cs-hover-wash); color:var(--foreground); }
     .prism-toolbar { order:3; margin-inline-end:auto; }
-    [data-slot="conversation.input.right"] > * { order:5; }
+    [data-slot="conversation.input.right"] > *,
+    [data-slot="conversation.input.right"] > [data-slot-item] > * { order:5; }
     div:has(> [data-slot="conversation.input.activity"]) { order:6; }
     div:has(> [data-slot="conversation.input.activity"]:empty) { display:none; }
     > div > button:not([aria-haspopup]) {

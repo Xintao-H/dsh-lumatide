@@ -1,4 +1,4 @@
-/* Center the greeting and overview together; the native composer keeps its own reading width. */
+/* DSH home and composer styles updated 2026-12-14. See NOTICE. */
 [data-content-phase=hero]:has(.prism-home-seat) {
   --prism-home-column:var(--_cm,48rem);
   --prism-home-gutter:clamp(12px,2.25vw,30px);
@@ -27,7 +27,7 @@
 [data-content-phase=hero]:has(.prism-home-seat) [class*=_heroWorkspaceRow] {
   position:relative;z-index:3;align-self:flex-start;max-width:100%;margin:0 0 16px;
 }
-html[data-ag-cs-style] [data-content-phase=hero][data-conversation-session]:has(.prism-home-seat) [data-composer-placeholder] {font-size:0;}
+html[data-ag-cs-style] [data-content-phase=hero][data-conversation-session]:has(.prism-home-seat) [data-composer-card] [data-composer-placeholder] {font-size:0;}
 [data-content-phase=hero][data-conversation-session]:has(.prism-home-seat) [data-composer-placeholder]::after {
   content:'描述任务或提出问题';font:400 14px/22px var(--font-sans);
 }

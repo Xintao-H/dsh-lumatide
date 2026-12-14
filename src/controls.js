@@ -1,4 +1,4 @@
-// Modified for Obsidian-Prism4DSH v0.3.5, 2026-12-04. See NOTICE.
+// Modified for LumaTide v0.3.6, 2026-12-14. See NOTICE.
 function PrismWaterColumn({pressure,running,reduced,theme,accent}) {
   const ratio = progress(pressure);
   const canvas = React.useRef(null), api = React.useRef(null), state = React.useRef({});
@@ -102,7 +102,7 @@ function disposePrismMascots(perch) {
 
 function Mascots({root,mainPerch,options}) {
   const privatePerch=React.useMemo(()=>({}),[]);
-  const main=root.parentElement?.parentElement?.matches('[data-slot="main.conversation"]');
+  const main=prismMainPanel(root);
   const perch=main ? mainPerch : privatePerch;
   const refresh=React.useRef(null);
   const reduced=useReduced() || !options.motion;

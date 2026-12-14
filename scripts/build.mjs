@@ -1,4 +1,4 @@
-// Modified for Obsidian-Prism4DSH v0.3.5, 2026-12-04. Upstream sources and licenses are listed in NOTICE.
+// Modified for LumaTide v0.3.6, 2026-12-14. Upstream sources and licenses are listed in NOTICE.
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
@@ -215,6 +215,7 @@ for (const [name, file, globalExport] of [
 }
 const files = ['state','frame-clock','glyph-weave','aurora-border','horizon','conversation','shell','studio-home','chat-space','inspector','outline-rail','controls','composer','pet-hop','model-menu','panel-stage','panel','client'];
 const modules = await Promise.all(files.map(k => read('src/' + k + '.js')));
+const icon = 'data:image/svg+xml,'+encodeURIComponent(await read('assets/icon.svg'));
 const css = [
   (await read('vendor/style.css')).replaceAll('.theme-light','.prism-light-body').replaceAll('.agy-user-bubble)', '.agy-user-bubble,[data-message-bubble])')
     // DSH measures live terminal cells from its separate terminal font setting. Tool transcript snippets use pre.
@@ -222,9 +223,12 @@ const css = [
   await read('vendor/studio-tokens.css'), await read('vendor/studio-dashboard.css'),
   (await read('vendor/sidebar-studio.css')).replaceAll('html[data-theme="light"]','html[data-ag-cs-theme="light"]'),
   ...await Promise.all(['prism','shell','studio-home','chat-space','inspector','outline-rail','composer','model-menu','panel'].map(k=>read('src/'+k+'.css'))),
-].join('\n');
-const bundle = ['// Independent DSH adaptation, modified 2026-12-04. Upstream Obsidian Prism by RMvdesi and contributors. GPL-3.0-only. See NOTICE and THIRD_PARTY_NOTICES.md.',
-  'window.__ModuleLoader__.load({id:"dsh-obsidian-prism",factory(require){',
+].join('\n').replace('__LUMATIDE_ICON__',icon);
+const {name,version} = JSON.parse(await read('package.json'));
+const bundle = ['// Independent DSH adaptation, modified 2026-12-14. Upstream Obsidian Prism by RMvdesi and contributors. GPL-3.0-only. See NOTICE and THIRD_PARTY_NOTICES.md.',
+  'window.__ModuleLoader__.load({id:' + JSON.stringify(name) + ',factory(require){',
+  'const prismPackage = ' + JSON.stringify(name) + ';',
+  'const prismVersion = ' + JSON.stringify(version) + ';',
   'const React=require("react"), h=React.createElement, {createPortal}=require("react-dom");',
   'const sheet=' + JSON.stringify(css) + ';', ...vendors, ...modules,
   'return { inject:["slots","modelDirectories","sessions","theme","remote","sidebarRight","sidebarRightTabs"], apply }; }});', ''].join('\n');

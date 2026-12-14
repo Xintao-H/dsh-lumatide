@@ -1,6 +1,7 @@
+// DSH host integration updated 2026-12-14 for authenticated 0.3 routes. See NOTICE.
 import { BlockAssembler, createUserMessage } from '@deepseek-ai/dsh-llm';
 
-export const name = 'dsh-obsidian-prism';
+export const name = 'dsh-lumatide';
 export const inject = ['connection', 'webServer', 'llm'];
 
 const instructions = {
@@ -16,9 +17,12 @@ function respond(res, status, value) {
 
 export function apply(ctx) {
   ctx.effect(() => ctx.webServer.register({
-    kind: 'exact', path: '/obsidian-prism/model',
-    async handler(req, res) {
-      if (ctx.connection.requestRejection(req) !== undefined) return respond(res, 403, {error:'请求来源未获 DSH 授权'});
+    kind: 'exact', path: '/' + name + '/model', auth: 'required',
+    async handler(req, res, peer) {
+      // DSH 0.3 authenticates routes before dispatch. 0.2 exposes the check on Connection.
+      const authorized = peer ? peer.principal.kind === 'owner' :
+        typeof ctx.connection.requestRejection === 'function' && ctx.connection.requestRejection(req) === undefined;
+      if (!authorized) return respond(res, 403, {error:'请求来源未获 DSH 授权'});
       if (req.method !== 'POST') return respond(res, 405, {error:'请使用 POST'});
       if (!req.headers['content-type']?.startsWith('application/json')) return respond(res, 415, {error:'需要 JSON'});
       const abort = new AbortController();
@@ -42,7 +46,7 @@ export function apply(ctx) {
         const assembler = new BlockAssembler();
         for await (const chunk of ctx.llm.stream({
           provider: body.provider, model: body.model, system: instructions[body.task],
-          messages: [createUserMessage({content:[{type:'text', text:body.text}], source:{kind:'plugin:dsh-obsidian-prism'}})],
+          messages: [createUserMessage({content:[{type:'text', text:body.text}], source:{kind:'plugin:'+name}})],
           signal: AbortSignal.any([abort.signal, AbortSignal.timeout(180000)])
         })) assembler.push(chunk);
         const answer = assembler.blocks().filter(b => b.type === 'text').map(b => b.text).join('').trim();

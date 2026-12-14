@@ -1,4 +1,4 @@
-// Modified for Obsidian-Prism4DSH v0.3.5, 2026-12-04. See NOTICE.
+// Modified for LumaTide v0.3.6, 2026-12-14. See NOTICE.
 const themes = {
   auto:'随系统 · 黑曜 / 冷晶', obsidian:'深空黑曜', warm:'暖炭玄岩',
   crystal:'白昼冷晶', alabaster:'暖白画册', host:'沿用 DSH 外观'
@@ -20,8 +20,11 @@ const defaults = {theme:'auto', roster:'r:c1,k1+m', vial:true, slider:true, moti
   darkAuraStyle:'prism',darkAura:'balanced',edgeIntensity:.85,edgeSpeed:1,homeRipple:true,convRipple:'subtle',effortMemory:true,
   smoothCaret:true,compactComposer:true,bottomScroll:'inertia',directMenu:true,codeFont:'system',codeLigatures:false,
   targetFps:'180', rim:true, radius:'standard'};
-const prefKey = 'dsh-obsidian-prism/settings-v1';
-const changeEvent = 'dsh-obsidian-prism:settings';
+// Keep this port's v1 storage independent of the installation name. Old and new
+// releases use the same preferences, chat history, per-model choices and wallpaper.
+const storageNamespace = 'dsh-obsidian-prism';
+const prefKey = storageNamespace+'/settings-v1';
+const changeEvent = prismPackage+':settings';
 let prefs = {...defaults};
 // Before 0.2.8 both pages used one ripple preference. Explicit per-page values take precedence.
 function expandLegacyRipple(saved) {
@@ -79,7 +82,7 @@ function progress(pressure) {
 }
 function mediaStore(action, value) {
   return new Promise((resolve,reject) => {
-    const open = indexedDB.open('dsh-obsidian-prism',1);
+    const open = indexedDB.open(storageNamespace,1);
     open.onupgradeneeded = () => open.result.createObjectStore('media');
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {
@@ -127,10 +130,10 @@ function watchWallpaper() {
   });
   const stopMotion = watchMedia(reduceQuery,playback);
   document.addEventListener('visibilitychange',playback);
-  window.addEventListener('prism-wallpaper-file',refresh);
+  window.addEventListener(prismPackage+':wallpaper-file',refresh);
   refresh();
   return () => { revision++; stop(); stopMotion(); document.removeEventListener('visibilitychange',playback);
-    window.removeEventListener('prism-wallpaper-file',refresh); remove(); };
+    window.removeEventListener(prismPackage+':wallpaper-file',refresh); remove(); };
 }
 function installAppearance(ctx) {
   const theme=ctx.theme;
@@ -140,12 +143,12 @@ function installAppearance(ctx) {
   let original = theme.getTheme().preference;
   let active = true;
   const registered = Object.keys(themes).filter(k=>k!=='auto' && k!=='host').map(k=>theme.register({
-    id:'prism-'+k, colorScheme:['obsidian','warm'].includes(k)?'dark':'light',tokens:{}
+    id:prismPackage+'-'+k, colorScheme:['obsidian','warm'].includes(k)?'dark':'light',tokens:{}
   }));
   const update = () => {
     const k=palette(), current=theme.getTheme().preference;
-    if(k!=='host' && current!=='prism-'+k)theme.setTheme('prism-'+k);
-    if(k==='host' && current.startsWith('prism-'))theme.setTheme(original);
+    if(k!=='host' && current!==prismPackage+'-'+k)theme.setTheme(prismPackage+'-'+k);
+    if(k==='host' && current.startsWith(prismPackage+'-'))theme.setTheme(original);
     root.dataset.prismTheme=k; root.dataset.prismMotion=String(prefs.motion && !prefersReducedMotion());
     const light = k==='host' ? theme.getTheme().active.colorScheme==='light' : ['crystal','alabaster'].includes(k);
     document.body.classList.toggle('prism-light-body',light);
@@ -159,7 +162,7 @@ function installAppearance(ctx) {
   };
   update();
   const stopHost=ctx.on('theme/change', snapshot=>{
-    if(snapshot.preference.startsWith('prism-'))return;
+    if(snapshot.preference.startsWith(prismPackage+'-'))return;
     original=snapshot.preference;
     queueMicrotask(()=>{if(active)update();});
   });
@@ -168,7 +171,7 @@ function installAppearance(ctx) {
   const stopReduce = watchMedia(reduceQuery,update);
   const stopWall = watchWallpaper();
   return () => { active=false;stopHost();stopPrefs(); stopColor(); stopReduce(); stopWall();
-    if(theme.getTheme().preference.startsWith('prism-')) theme.setTheme(original);
+    if(theme.getTheme().preference.startsWith(prismPackage+'-')) theme.setTheme(original);
     registered.forEach(remove=>remove());style.remove(); delete root.dataset.prismTheme; delete root.dataset.prismMotion;
     for (const key of ['Style','Theme','Palette','LightPreset','DarkAuraStyle','DarkAura','HomeRipple','Accent','Corners','Motion','Composer','CodeFont','Ligatures','Sidebar','Home','Ambient']) delete root.dataset['agCs'+key];
     document.body.classList.remove('prism-light-body'); root.style.removeProperty('--ag-ambient-mul'); };

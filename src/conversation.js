@@ -1,3 +1,4 @@
+// DSH conversation integration updated 2026-12-14. See NOTICE.
 const turnSelector = '[data-chat-flow-kind="user"],[data-chat-flow-kind="steering"]';
 const reasoningSelector = '[data-variant="think"][data-expanded]';
 function fadePrismTranscript(node) {
@@ -7,7 +8,7 @@ function fadePrismTranscript(node) {
   });
 }
 function enterPrismSession(root,id,lastSession) {
-  if (!root?.parentElement?.parentElement?.matches('[data-slot="main.conversation"]') || !id) return;
+  if (!prismMainPanel(root) || !id) return;
   const previous=lastSession.current;
   lastSession.current=id;
   if (!previous || previous===id || document.documentElement.dataset.prismMotion!=='true') return;
@@ -59,7 +60,7 @@ function sourceText(row) {
 async function modelAction(directory,task,text,signal) {
   const route = directory.store.getSnapshot().current;
   if (!route?.provider || !route?.model) throw Error('请先在此会话中选择可用模型');
-  const result = await fetch(new URL('obsidian-prism/model',document.baseURI),{
+  const result = await fetch(new URL(prismPackage+'/model',document.baseURI),{
     method:'POST',headers:{'content-type':'application/json'},signal,
     body:JSON.stringify({task,text,model:route.model,provider:route.provider})
   });

@@ -1,5 +1,5 @@
-// DSH scene integration, modified 2026-12-04. See NOTICE for the upstream optical renderers.
-const panelEvent = 'dsh-obsidian-prism:open-panel';
+// DSH scene integration, modified 2026-12-14. See NOTICE for the upstream optical renderers.
+const panelEvent = prismPackage+':open-panel';
 function emitPanel(tab='settings') {window.dispatchEvent(new CustomEvent(panelEvent,{detail:{tab}}));}
 function modeIcon(name,size=15) {
   const paths={code:'m8 7-5 5 5 5m8-10 5 5-5 5m-3-14-2 18',chat:'M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.4-3.1A8.5 8.5 0 1 1 21 11.5Z',
@@ -9,6 +9,12 @@ function modeIcon(name,size=15) {
     translate:'M2 6h12m-6-3v3M4 8c2 4 5 6 9 8m-2-9c-1 4-4 7-9 10m12 3 4-11 4 11m-7-3h6',file:'M5 3h9l5 5v13H5ZM14 3v6h5',x:'m6 6 12 12M6 18 18 6'};
   return h('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.65,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true},h('path',{d:paths[name]}));
 }
+// DSH 0.3 wraps the content in a factory slot. Embedded chats own their own effects.
+function prismMainPanel(content) {
+  if (!content || content.dataset.conversationVariant==='embedded') return null;
+  return content.closest('[data-slot="main.conversation"] > [data-phase]');
+}
+
 // The main DSH panel is replaced when switching sessions. The glyph field belongs to the window.
 function createPrismFieldSurface() {
   let root=null,panel=null,releaseFrame=0,lastAppearance,sendWave;
@@ -136,7 +142,7 @@ function bindPrismTypingRipples(root,field) {
 function Field({root,options,mainField}) {
   const reduced=useReduced();
   const [activity,setActivity]=React.useState(()=>root.dataset.prismFieldState || 'idle');
-  const panel=root.parentElement?.matches('[data-phase]') ? root.parentElement : root;
+  const panel=prismMainPanel(root) || root;
   const surface=React.useMemo(()=>panel===root ? createPrismFieldSurface() : mainField,[panel,root,mainField]);
   React.useLayoutEffect(()=>{
     const read=()=>setActivity(root.dataset.prismFieldState || 'idle');

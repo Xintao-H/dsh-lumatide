@@ -2,6 +2,8 @@
 
 **为 DeepSeek Harness 桌面端设计的动态主题。** 打字时，涟漪从光标附近的字符向外扩散。发送消息后，底部极光升起，在会话四周收成一圈流动的细光带。光汐提供四套配色、会话活动看板、桌宠和按模型记忆的推理等级。
 
+**光汐已上架 DSH 插件市场。** 搜索 `dsh-lumatide` 即可直接安装。[查看市场详情](https://awesome-dsh-plugin.com/zh/p/Xintao-H/dsh-lumatide/)
+
 光汐原名 Obsidian-Prism4DSH，是基于 RMvdesi 与上游贡献者的 [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) 独立维护的社区移植版。v0.3.6 已在 Windows 版 DSH **0.3.0-rc.1** 上验证。[版本说明](CHANGELOG.md) · [旧版迁移](#从旧版迁移)
 
 <picture>
@@ -14,8 +16,15 @@
 
 ## 安装与升级
 
-1. 在 DSH 左侧栏选择 **插件 → 添加插件**，输入 `https://github.com/Xintao-H/dsh-lumatide`。也可以从 [GitHub Releases](https://github.com/Xintao-H/dsh-lumatide/releases) 下载 ZIP 并解压到固定位置，填写包含 `package.json` 的 `dsh-lumatide` 文件夹的完整路径。
-2. 按 DSH 提示重启，在 **设置 → 通用 → LumaTide · 光汐** 中选择主题和动效。仓库及 ZIP 都包含构建好的客户端、对应源码和构建脚本。
+1. 在 DSH 中打开 **插件市场**，搜索 `dsh-lumatide`，找到 **Xintao-H/dsh-lumatide**，点击 **安装**。
+2. 如 DSH 提示重启，请先重启。随后在 **设置 → 通用 → LumaTide · 光汐** 中选择主题和动效。
+
+也可以通过 **插件 → 添加插件** 手动安装，任选一种方式即可。
+
+- **GitHub**　输入仓库地址 `https://github.com/Xintao-H/dsh-lumatide`。
+- **本地 ZIP**　从 [GitHub Releases](https://github.com/Xintao-H/dsh-lumatide/releases) 下载并解压到固定位置，填写包含 `package.json` 的 `dsh-lumatide` 文件夹的完整路径。
+
+仓库及 ZIP 都包含构建好的客户端、对应源码和构建脚本。
 
 ### 从旧版迁移
 

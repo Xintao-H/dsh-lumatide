@@ -1,4 +1,4 @@
-/* DSH bindings for the Antigravity model selector, adapted from workbench/replica.css and style.css. Modified 2026-12-04. */
+/* DSH bindings for the Antigravity model selector, adapted from workbench/replica.css and style.css. Modified 2026-12-27. */
 .prism-model-label {display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;vertical-align:middle}
 .prism-model-name {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ag-cs-model-glyph[data-brand=deepseek][data-selected=true] {color:var(--glyph-color);}
@@ -15,6 +15,8 @@ html[data-prism-theme] [data-composer-card] button:has(.prism-model-label):is(:h
 html[data-prism-theme] [data-slot="conversation.input.model"] button[aria-haspopup=menu]:active {transform:none}
 html[data-prism-theme] [data-prism-model-popup] {
   --prism-menu-width:min(324px,calc(100vw - 24px));
+  /* DSH 0.4 sets a position-area and margins. Keep anchor() offsets relative to the viewport. */
+  position-area:none;position-try-fallbacks:none;margin:0;
   top:auto;right:auto;left:clamp(12px,anchor(left),calc(100vw - 12px - var(--prism-menu-width)));
   bottom:calc(anchor(top) + 8px);place-self:start;
   width:var(--prism-menu-width)!important;max-width:calc(100vw - 24px);box-sizing:border-box;

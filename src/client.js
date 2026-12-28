@@ -1,4 +1,4 @@
-// Modified for LumaTide v0.3.6, 2026-12-14. See NOTICE.
+// Modified for LumaTide v0.3.7, 2026-12-27. See NOTICE.
 function StudioFrame({hero,children,mainField,sessionList,mainPerch}) {
   const p=usePrefs();
   const [content,setContent]=React.useState(null);
@@ -19,6 +19,22 @@ function StudioFrame({hero,children,mainField,sessionList,mainPerch}) {
     content && h(Mascots,{root:content,mainPerch,options:p}),
     content && h(Field,{root:content,options:p,mainField}));
 }
+function prismReasoningBlock(block) {
+  return block?.kind==='reasoning' && !!block.text.trim();
+}
+function prismTurnSource(snapshot) {
+  // DSH 0.4 publishes streamed blocks through a per-turn source. Earlier hosts
+  // put the live message directly on the chat snapshot.
+  const turn=snapshot.timeline?.turnOrder.at(-1);
+  if(turn!=null && snapshot.nodes?.turnDataSource) return snapshot.nodes.turnDataSource(turn,'assistant-step');
+  return prismReasoningBlock(snapshot.legacy?.partial?.blocks.at(-1));
+}
+function prismIsThinking(source) {
+  if(typeof source==='boolean')return source;
+  const step=source.getSnapshot().at(-1);
+  return step?.status==='running' && prismReasoningBlock(step.blocks.at(-1));
+}
+const prismNoSubscription=()=>()=>{};
 function Toolbar({useSession,useProjection,useChat,prismSession,directory,renameTitle,available,readCommandPopup,compactContext,lastSession,composerMotion}) {
   const p=usePrefs(), reduced=useReduced(), marker=React.useRef(null);
   const [root,setRoot]=React.useState(null),[phase,setPhase]=React.useState(''),[panel,setPanel]=React.useState(null);
@@ -28,10 +44,8 @@ function Toolbar({useSession,useProjection,useChat,prismSession,directory,rename
   const running=!!useSession(s=>s.running),title=useProjection('title')||'';
   const hasError=!!useSession(s=>s.promptError);
   const awaitingFirstTurn=useSession(s=>s.awaitingFirstTurn);
-  const thinking=useChat(snapshot=>{
-    const block=snapshot.legacy.partial?.blocks.at(-1);
-    return block?.kind==='reasoning' && !!block.text.trim();
-  });
+  const source=useChat(prismTurnSource);
+  const thinking=React.useSyncExternalStore(source.subscribe ?? prismNoSubscription,()=>prismIsThinking(source));
   const open=React.useCallback((tab='settings',text='')=>setPanel({tab,text}),[]);
   const closeMenu=React.useCallback(()=>setMenu(null),[]);
   React.useLayoutEffect(()=>{

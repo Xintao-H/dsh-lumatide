@@ -2,9 +2,11 @@
 
 **为 DeepSeek Harness 桌面端设计的动态主题。** 打字时，涟漪从光标附近的字符向外扩散。发送消息后，底部极光升起，在会话四周收成一圈流动的细光带。光汐提供四套配色、会话活动看板、桌宠和按模型记忆的推理等级。
 
+**v0.3.7 仅适配 DSH 0.4，没有新增功能。** 已在 Windows 版 DSH 0.4.0-rc.1 上验证。
+
 **光汐已上架 DSH 插件市场。** 搜索 `dsh-lumatide` 即可直接安装。[查看市场详情](https://awesome-dsh-plugin.com/zh/p/Xintao-H/dsh-lumatide/)
 
-光汐原名 Obsidian-Prism4DSH，是基于 RMvdesi 与上游贡献者的 [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) 独立维护的社区移植版。v0.3.6 已在 Windows 版 DSH **0.3.0-rc.1** 上验证。[版本说明](CHANGELOG.md) · [旧版迁移](#从旧版迁移)
+光汐原名 Obsidian-Prism4DSH，是基于 RMvdesi 与上游贡献者的 [Obsidian Prism](https://github.com/RMvdesi/obsidian-prism) 独立维护的社区移植版。[版本说明](CHANGELOG.md) · [旧版迁移](#从旧版迁移)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/previews/hero-dark.webp">
